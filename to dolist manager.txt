@@ -1,0 +1,109 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_TASKS 100
+#define MAX_LEN 100
+#define FILE_NAME "tasks.txt"
+
+char tasks[MAX_TASKS][MAX_LEN];
+int taskCount = 0;
+
+void clearInputBuffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {}
+}
+
+void loadTasks() {
+    FILE *fp = fopen(FILE_NAME, "r");
+    if (fp == NULL) return;
+    while (fgets(tasks[taskCount], MAX_LEN, fp) != NULL) {
+        tasks[taskCount][strcspn(tasks[taskCount], "\n")] = '\0'; // Remove newline
+        taskCount++;
+        if (taskCount >= MAX_TASKS) break;
+    }
+    fclose(fp);
+}
+
+void saveTasks() {
+    FILE *fp = fopen(FILE_NAME, "w");
+    if (fp == NULL) {
+        printf("Error saving tasks!\n");
+        return;
+    }
+    for (int i = 0; i < taskCount; i++) {
+        fprintf(fp, "%s\n", tasks[i]);
+    }
+    fclose(fp);
+}
+
+void addTask() {
+    if (taskCount >= MAX_TASKS) {
+        printf("Task list full!\n");
+        return;
+    }
+    printf("Enter task: ");
+    clearInputBuffer();
+    fgets(tasks[taskCount], MAX_LEN, stdin);
+    tasks[taskCount][strcspn(tasks[taskCount], "\n")] = '\0';
+    taskCount++;
+    saveTasks();
+    printf("Task added successfully!\n");
+}
+
+void viewTasks() {
+    if (taskCount == 0) {
+        printf("No tasks yet!\n");
+        return;
+    }
+    for (int i = 0; i < taskCount; i++) {
+        printf("%d. %s\n", i + 1, tasks[i]);
+    }
+}
+
+void deleteTask() {
+    int num;
+    if (taskCount == 0) {
+        printf("No tasks to delete!\n");
+        return;
+    }
+    viewTasks();
+    printf("Enter task number to delete: ");
+    if (scanf("%d", &num) != 1) {
+        printf("Invalid input!\n");
+        clearInputBuffer();
+        return;
+    }
+    if (num < 1 || num > taskCount) {
+        printf("Invalid task number!\n");
+        return;
+    }
+    for (int i = num - 1; i < taskCount - 1; i++) {
+        strcpy(tasks[i], tasks[i + 1]);
+    }
+    taskCount--;
+    saveTasks();
+    printf("Task deleted!\n");
+}
+
+int main() {
+    int choice;
+    loadTasks();
+    while (1) {
+        printf("\n===== To-Do List =====\n");
+        printf("1. Add task\n2. View tasks\n3. Delete task\n4. Exit\nEnter choice: ");
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid input! Please enter a number.\n");
+            clearInputBuffer();
+            continue;
+        }
+
+        switch (choice) {
+            case 1: addTask(); break;
+            case 2: viewTasks(); break;
+            case 3: deleteTask(); break;
+            case 4: saveTasks(); exit(0);
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
